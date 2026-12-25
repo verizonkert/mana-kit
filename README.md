@@ -1,0 +1,39 @@
+# mana-kit
+
+An Android Kotlin library kit for loading and executing [Mana](https://github.com/dangobums/mana-extensions) extension repositories (`.mana` JavaScript bundles + `sources.json`), similar in spirit to `mihon-kit`.
+
+## Features
+
+- **Repository Reader (`ManaRepositoryClient`)**: Fetches `sources.json`, decodes the 27-bit `ManaIntent` bitmask, resolves asset/bundle URLs, and downloads `.mana` bundles with optional SHA-256 verification.
+- **In-Process QuickJS Runtime (`ManaQuickJsRuntime`)**: Executes `.mana` ES2020 bundles via `quickjs-kt` with full Mana host bridges:
+  - `__manaHTTPBridge` backed by `OkHttpClient` (Fetch, Read UTF-8/Base64, Release, Cancel, CreateBody)
+  - `ObjectStore` & `SecureStore` (`InMemoryManaStore`, `SharedPreferencesManaStore`, or custom `ManaStoreFactory`)
+  - `WebViewPage` (`ManaWebViewProvider` hook for Android `WebView`, with an HTTP fallback)
+  - `setTimeout` / `clearTimeout` / `setInterval` / `clearInterval` / `console`
+- **Typed Source & Tracker API (`ManaExtension`)**:
+  - Discovery & Search: `getSectionsForPage`, `resolvePageSection`, `getSearchForm`, `getSortOptions`, `validateSearchForm`, `search`
+  - Content & Chapters: `getContent`, `getChapters`, `getChapterData`, `handleURL`
+  - Image Transports: `fetchCover`, `fetchPage` (routes through `getCoverTransport` / `getPageTransport` when implemented)
+  - Preferences & Auth: `getPreferenceMenu`, `triggerPreferenceChange`, `triggerPreferenceAction`, `getAuthenticatedUser`, `handleBasicAuth`, `getOAuthRequestURL`, `handleOAuthCallback`, `handleUserSignOut`
+  - Tracker: `getStatusOptions`, `getTrackEntry`, `didUpdateStatus`, `didUpdateLastReadChapter`, `getEntryForm`, `didSubmitEntryForm`, `removeTracking`, `getLibraryPageLinks`
+
+## Usage
+
+```kotlin
+val manaKit = ManaKit()
+val repoUrl = "https://dangobums.github.io/mana-extensions/main"
+
+val repo = manaKit.fetchRepository(repoUrl)
+val anilistManifest = repo.sources.first { it.id == "anilist" }
+
+manaKit.loadExtension(repoUrl, anilistManifest).use { anilist ->
+    val results = anilist.search(ManaSearchRequest(page = 1, query = "Berserk"))
+    val content = anilist.getContent(results.results.first().id)
+}
+```
+
+## Build & Test
+
+```bash
+gradle :mana-kit:testDebugUnitTest :mana-kit:assembleRelease
+```
