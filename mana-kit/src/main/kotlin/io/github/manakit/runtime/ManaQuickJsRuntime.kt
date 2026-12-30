@@ -114,6 +114,7 @@ class ManaQuickJsRuntime internal constructor(
             try {
                 runtime.bindHostGlobals(logger)
                 qjs.evaluate<Any?>(BOOTSTRAP_JS)
+                loadMomentJs()?.let { qjs.evaluate<Any?>(it) }
                 qjs.evaluate<Any?>(bundleJs)
                 qjs.evaluate<Any?>(INIT_TARGET_JS)
             } catch (t: Throwable) {
@@ -122,6 +123,12 @@ class ManaQuickJsRuntime internal constructor(
             }
             return runtime
         }
+
+        private fun loadMomentJs(): String? =
+            ManaQuickJsRuntime::class.java.classLoader
+                ?.getResourceAsStream("mana-kit/moment.min.js")
+                ?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }
     }
 
     private fun bindHostGlobals(logger: (String, String) -> Unit) {
@@ -240,6 +247,32 @@ private const val BOOTSTRAP_JS = """
 (function() {
   globalThis.global = globalThis;
   globalThis.self = globalThis;
+
+  if (typeof globalThis.Buffer === "undefined") {
+    globalThis.Buffer = {
+      from: function(data) {
+        if (typeof data === "string") {
+          var arr = [];
+          for (var i = 0; i < data.length; i++) arr.push(data.charCodeAt(i) & 0xff);
+          return new Uint8Array(arr);
+        }
+        return new Uint8Array(data);
+      },
+      alloc: function(size) { return new Uint8Array(size); },
+      isBuffer: function(obj) { return obj instanceof Uint8Array; },
+      concat: function(buffers) {
+        var total = 0;
+        for (var i = 0; i < buffers.length; i++) total += buffers[i].length;
+        var result = new Uint8Array(total);
+        var offset = 0;
+        for (var j = 0; j < buffers.length; j++) {
+          result.set(buffers[j], offset);
+          offset += buffers[j].length;
+        }
+        return result;
+      }
+    };
+  }
 
   var timerId = 0;
   var activeTimers = new Set();
@@ -361,6 +394,25 @@ private const val INIT_TARGET_JS = """
     }
     var args = JSON.parse(argsJson || "[]");
     return Promise.resolve(target[method].apply(target, args)).then(function(res) {
+      if (res && typeof res === "object" && res.document && typeof res.document.base64 === "function") {
+        var doc = res.document;
+        return Promise.resolve(doc.base64()).then(function(b64) {
+          var ct = doc.headers && typeof doc.headers.get === "function"
+            ? (doc.headers.get("content-type") || "")
+            : "";
+          var out = {
+            pages: res.pages || [],
+            document: {
+              status: doc.status || 200,
+              url: doc.url || null,
+              contentType: ct,
+              base64: b64
+            }
+          };
+          if (typeof doc.releaseNative === "function") doc.releaseNative();
+          return JSON.stringify(out);
+        });
+      }
       return JSON.stringify(res === undefined ? null : res);
     });
   };

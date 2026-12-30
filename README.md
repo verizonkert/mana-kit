@@ -1,6 +1,6 @@
 # mana-kit
 
-An Android Kotlin library kit for loading and executing [Mana](https://github.com/dangobums/mana-extensions) extension repositories (`.mana` JavaScript bundles + `sources.json`), similar in spirit to `mihon-kit`.
+An Android Kotlin library kit for loading and executing Mana extension repositories (`sources.json` + `.mana` JavaScript bundles) such as [dangobums/mana-extensions](https://github.com/dangobums/mana-extensions) and [mana-core/Books](https://mana-core.github.io/Books), similar in spirit to `mihon-kit`.
 
 ## Features
 
@@ -9,10 +9,10 @@ An Android Kotlin library kit for loading and executing [Mana](https://github.co
   - `__manaHTTPBridge` backed by `OkHttpClient` (Fetch, Read UTF-8/Base64, Release, Cancel, CreateBody)
   - `ObjectStore` & `SecureStore` (`InMemoryManaStore`, `SharedPreferencesManaStore`, or custom `ManaStoreFactory`)
   - `WebViewPage` (`ManaWebViewProvider` hook for Android `WebView`, with an HTTP fallback)
-  - `setTimeout` / `clearTimeout` / `setInterval` / `clearInterval` / `console`
+  - `moment` (`moment.min.js`), `Buffer` polyfill, `setTimeout` / `clearTimeout` / `setInterval` / `clearInterval` / `console`
 - **Typed Source & Tracker API (`ManaExtension`)**:
   - Discovery & Search: `getSectionsForPage`, `resolvePageSection`, `getSearchForm`, `getSortOptions`, `validateSearchForm`, `search`
-  - Content & Chapters: `getContent`, `getChapters`, `getChapterData`, `handleURL`
+  - Content & Chapters: `getContent`, `getChapters`, `getChapterData` (both image `pages` and EPUB/PDF/HTML `document` via `ManaChapterDocument`), `handleURL`
   - Image Transports: `fetchCover`, `fetchPage` (routes through `getCoverTransport` / `getPageTransport` when implemented)
   - Preferences & Auth: `getPreferenceMenu`, `triggerPreferenceChange`, `triggerPreferenceAction`, `getAuthenticatedUser`, `handleBasicAuth`, `getOAuthRequestURL`, `handleOAuthCallback`, `handleUserSignOut`
   - Tracker: `getStatusOptions`, `getTrackEntry`, `didUpdateStatus`, `didUpdateLastReadChapter`, `getEntryForm`, `didSubmitEntryForm`, `removeTracking`, `getLibraryPageLinks`

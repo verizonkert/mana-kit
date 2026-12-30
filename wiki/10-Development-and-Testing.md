@@ -13,6 +13,7 @@ gradle :mana-kit:testDebugUnitTest --console=plain
 - `QuickJsSmokeTest` — Verifies `asyncFunction` and top-level `await` in `quickjs-kt`.
 - `ManaLiveRepositoryTest` — Fetches `https://dangobums.github.io/mana-extensions/main/sources.json`, loads `AniList.mana` & `Komga.mana`, and runs live `search` and `getContent` calls.
 - `ManaAllExtensionsContractTest` — Runs contract checks across all extensions in `dangobums/mana-extensions`.
+- `ManaBooksRepoTest` — Loads and probes all 17 book/novel extensions in `https://mana-core.github.io/Books`.
 - `ManaKomgaMockTest` — Exercises Komga preferences, chapters, chapter pages, and cover/page image transports against `MockWebServer`.
 
 ## Building the Release AAR

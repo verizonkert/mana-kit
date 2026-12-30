@@ -129,6 +129,7 @@ data class ManaChapter(
     val title: String? = null,
     val volume: Double? = null,
     val scanlator: String? = null,
+    val webUrl: String? = null,
 )
 
 @Serializable
@@ -155,8 +156,26 @@ data class ManaChapterPage(
 )
 
 @Serializable
+data class ManaChapterDocument(
+    val status: Int = 200,
+    val url: String? = null,
+    val contentType: String = "",
+    val base64: String = "",
+) {
+    fun decodeBytes(): ByteArray =
+        try {
+            android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+        } catch (_: Throwable) {
+            java.util.Base64.getDecoder().decode(base64)
+        }
+
+    fun decodeText(): String = decodeBytes().toString(Charsets.UTF_8)
+}
+
+@Serializable
 data class ManaChapterData(
     val pages: List<ManaChapterPage> = emptyList(),
+    val document: ManaChapterDocument? = null,
 )
 
 @Serializable

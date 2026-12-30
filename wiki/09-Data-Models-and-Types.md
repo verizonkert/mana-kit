@@ -4,7 +4,7 @@ All models are `@Serializable` Kotlin data classes in `io.github.manakit.model`:
 
 - **Manifest Models** (`ManaManifest.kt`): `ManaRepositoryManifest`, `ManaExtensionManifest`, `ManaDeveloper`, `ManaCatalogRating`, `ManaIntent`.
 - **Discovery & Search** (`ManaModels.kt`): `ManaPageSection`, `ManaHighlight`, `ManaBadge`, `ManaSearchRequest`, `ManaPagedSearchResult`, `ManaSortOption`, `ManaOption`.
-- **Content & Reader** (`ManaModels.kt`): `ManaContent`, `ManaChapter`, `ManaChapterData`, `ManaChapterPage`, `ManaTag`, `ManaSourceContext`, `ManaDeepLinkContext`.
+- **Content & Reader** (`ManaModels.kt`): `ManaContent`, `ManaChapter`, `ManaChapterData`, `ManaChapterPage`, `ManaChapterDocument`, `ManaTag`, `ManaSourceContext`, `ManaDeepLinkContext`.
 - **Trackers & Auth** (`ManaModels.kt`): `ManaTrackEntry`, `ManaTrackProgress`, `ManaTrackerStatusOption`, `ManaTrackProgressUpdate`, `ManaUser`, `ManaOAuthURL`.
 - **Forms** (`ManaModels.kt`): `ManaForm`, `ManaFormValidationResult`.
 

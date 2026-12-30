@@ -9,8 +9,8 @@ All data models reside in `io.github.manakit.model`:
 - `ManaSearchRequest(page, query, listId, sortOption, sortAscending, filters)`
 - `ManaPagedSearchResult(results, isLastPage)`
 - `ManaContent(title, cover, contentRating, webUrl, status, summary, tags, contentType, recommendedPanelMode, additionalInfo, trackerInfo, chapters)`
-- `ManaChapter(chapterId, number, index, date, language, title, volume, scanlator)`
-- `ManaChapterData(pages)` / `ManaChapterPage(url, raw, index)`
+- `ManaChapter(chapterId, number, index, date, language, title, volume, scanlator, webUrl)`
+- `ManaChapterData(pages, document)` / `ManaChapterPage(url, raw, index)` / `ManaChapterDocument(status, url, contentType, base64)`
 
 ## Tracker & Auth Models
 - `ManaTrackerStatusOption(id, title, isDefault)`
