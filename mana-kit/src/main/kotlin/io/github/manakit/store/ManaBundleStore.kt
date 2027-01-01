@@ -21,6 +21,10 @@ interface ManaBundleStore {
     suspend fun readBundle(extensionId: String): String?
     suspend fun deleteBundle(extensionId: String): Boolean
     suspend fun hasBundle(extensionId: String): Boolean
+    suspend fun listBundles(): List<String>
+    suspend fun clearAll(): Int
+    suspend fun hasPreviousVersion(extensionId: String): Boolean
+    suspend fun rollback(extensionId: String): Boolean
 }
 
 /**
@@ -41,6 +45,9 @@ class FileManaBundleStore(
 
     private fun bundleFile(extensionId: String): File =
         File(directory, "${safeId(extensionId)}.mana")
+
+    private fun backupFile(extensionId: String): File =
+        File(directory, "${safeId(extensionId)}.mana.bak")
 
     override suspend fun saveBundle(
         extensionId: String,
@@ -64,36 +71,44 @@ class FileManaBundleStore(
             }
 
             val target = bundleFile(extensionId)
+            val backup = backupFile(extensionId)
             val tmp = File(directory, "${safeId(extensionId)}.mana.tmp")
             try {
                 tmp.writeBytes(bytes)
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    try {
-                        Files.move(
-                            tmp.toPath(),
-                            target.toPath(),
-                            StandardCopyOption.REPLACE_EXISTING,
-                            StandardCopyOption.ATOMIC_MOVE,
-                        )
-                    } catch (_: Throwable) {
-                        Files.move(
-                            tmp.toPath(),
-                            target.toPath(),
-                            StandardCopyOption.REPLACE_EXISTING,
-                        )
-                    }
-                } else {
-                    if (target.exists() && !target.delete()) {
-                        throw IOException("Failed to replace existing bundle: $target")
-                    }
-                    if (!tmp.renameTo(target)) {
-                        throw IOException("Failed to move temp bundle $tmp to $target")
-                    }
+                if (target.isFile) {
+                    moveFile(target, backup)
                 }
+                moveFile(tmp, target)
             } finally {
                 if (tmp.exists()) tmp.delete()
             }
             Unit
+        }
+    }
+
+    private fun moveFile(source: File, destination: File) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            try {
+                Files.move(
+                    source.toPath(),
+                    destination.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE,
+                )
+            } catch (_: Throwable) {
+                Files.move(
+                    source.toPath(),
+                    destination.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            }
+        } else {
+            if (destination.exists() && !destination.delete()) {
+                throw IOException("Failed to replace existing file: $destination")
+            }
+            if (!source.renameTo(destination)) {
+                throw IOException("Failed to move $source to $destination")
+            }
         }
     }
 
@@ -107,13 +122,63 @@ class FileManaBundleStore(
     override suspend fun deleteBundle(extensionId: String): Boolean = lockFor(extensionId).withLock {
         withContext(Dispatchers.IO) {
             val file = bundleFile(extensionId)
-            !file.exists() || file.delete()
+            val backup = backupFile(extensionId)
+            val mainDeleted = !file.exists() || file.delete()
+            val backupDeleted = !backup.exists() || backup.delete()
+            mainDeleted && backupDeleted
         }
     }
 
     override suspend fun hasBundle(extensionId: String): Boolean = lockFor(extensionId).withLock {
         withContext(Dispatchers.IO) {
             bundleFile(extensionId).isFile
+        }
+    }
+
+    override suspend fun listBundles(): List<String> = withContext(Dispatchers.IO) {
+        if (!directory.isDirectory) return@withContext emptyList()
+        directory.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".mana") }
+            ?.map { it.name.removeSuffix(".mana") }
+            ?.sorted()
+            ?: emptyList()
+    }
+
+    override suspend fun clearAll(): Int = withContext(Dispatchers.IO) {
+        if (!directory.isDirectory) return@withContext 0
+        var deleted = 0
+        directory.listFiles()?.forEach { file ->
+            if (file.isFile && (file.name.endsWith(".mana") || file.name.endsWith(".mana.bak") || file.name.endsWith(".mana.tmp"))) {
+                if (file.delete()) deleted++
+            }
+        }
+        deleted
+    }
+
+    override suspend fun hasPreviousVersion(extensionId: String): Boolean = lockFor(extensionId).withLock {
+        withContext(Dispatchers.IO) {
+            backupFile(extensionId).isFile
+        }
+    }
+
+    override suspend fun rollback(extensionId: String): Boolean = lockFor(extensionId).withLock {
+        withContext(Dispatchers.IO) {
+            val current = bundleFile(extensionId)
+            val backup = backupFile(extensionId)
+            if (!backup.isFile) return@withContext false
+            val tmp = File(directory, "${safeId(extensionId)}.mana.tmp")
+            try {
+                if (current.isFile) {
+                    moveFile(current, tmp)
+                }
+                moveFile(backup, current)
+                if (tmp.isFile) {
+                    moveFile(tmp, backup)
+                }
+                true
+            } finally {
+                if (tmp.exists()) tmp.delete()
+            }
         }
     }
 }

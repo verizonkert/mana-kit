@@ -64,6 +64,13 @@ data class ManaExtensionUpdate(
     val installedVersion: String,
     val installedHash: String? = null,
     val reason: ManaUpdateReason,
+    val isBreakingChange: Boolean = false,
+)
+
+data class ManaBundleMetadata(
+    val contentLength: Long? = null,
+    val lastModified: String? = null,
+    val eTag: String? = null,
 )
 
 data class ManaBatchUpdateResult(

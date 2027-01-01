@@ -4,8 +4,8 @@ An Android Kotlin library kit for loading and executing Mana extension repositor
 
 ## Features
 
-- **Repository Reader & Updater (`ManaRepositoryClient`)**: Fetches `sources.json`, decodes the 27-bit `ManaIntent` bitmask, resolves asset/bundle URLs, checks single or multiple repositories for updates (`checkForUpdates`), and streams `.mana` bundle downloads with progress callbacks, size limits (`maxBytes`), and optional SHA-256 verification.
-- **Disk Bundle Cache (`ManaBundleStore` / `FileManaBundleStore`)**: Stores `.mana` files locally with per-extension `Mutex` locking, SHA-256 checks, and atomic `.mana.tmp` → `.mana` replacement; supports `installExtension`, `updateExtension`, `updateExtensions` (batch), and `loadInstalledExtension`.
+- **Repository Reader & Updater (`ManaRepositoryClient`)**: Fetches `sources.json` (`fetchRepository`, `fetchRepositories`, `forceRefresh = true`), decodes the 27-bit `ManaIntent` bitmask, fetches pre-download `HEAD` metadata (`fetchBundleMetadata` with `405`/`501` fallback), checks single or multiple repositories for updates (`checkForUpdates` with `isBreakingChange` major-bump detection), and streams `.mana` downloads with automatic retry (`maxRetries`), progress callbacks (`onProgress`), size limits (`maxBytes`), and optional SHA-256 verification.
+- **Disk Bundle Cache & Rollback (`ManaBundleStore` / `FileManaBundleStore`)**: Stores `.mana` files locally with per-extension `Mutex` locking, SHA-256 checks, atomic `.mana.tmp` → `.mana` replacement, and reversible `.mana.bak` backups; supports `installExtension`, `updateExtension`, `updateExtensions` (with `includeBreaking` filter), `loadInstalledExtension`, `hasPreviousVersion`, `rollbackExtension`, `listInstalledBundles`, and `clearBundleCache`.
 - **In-Process QuickJS Runtime (`ManaQuickJsRuntime`)**: Executes `.mana` ES2020 bundles via `quickjs-kt` with full Mana host bridges:
   - `__manaHTTPBridge` backed by `OkHttpClient` (Fetch, Read UTF-8/Base64, Release, Cancel, CreateBody)
   - `ObjectStore` & `SecureStore` (`InMemoryManaStore`, `SharedPreferencesManaStore`, or custom `ManaStoreFactory`)

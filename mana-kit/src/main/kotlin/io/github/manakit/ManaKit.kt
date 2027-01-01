@@ -2,6 +2,7 @@ package io.github.manakit
 
 import io.github.manakit.extension.ManaExtension
 import io.github.manakit.model.ManaBatchUpdateResult
+import io.github.manakit.model.ManaBundleMetadata
 import io.github.manakit.model.ManaExtensionManifest
 import io.github.manakit.model.ManaExtensionUpdate
 import io.github.manakit.model.ManaInstalledExtension
@@ -41,28 +42,52 @@ class ManaKit(
 ) {
     val repositoryClient = ManaRepositoryClient(httpClient = httpClient, json = json)
 
-    suspend fun fetchRepository(repoUrl: String): ManaRepositoryManifest =
-        repositoryClient.fetchRepository(repoUrl)
+    suspend fun fetchRepository(
+        repoUrl: String,
+        forceRefresh: Boolean = false,
+    ): ManaRepositoryManifest = repositoryClient.fetchRepository(repoUrl, forceRefresh = forceRefresh)
+
+    suspend fun fetchRepositories(
+        repoUrls: List<String>,
+        forceRefresh: Boolean = false,
+    ): Map<String, ManaRepositoryManifest> =
+        repositoryClient.fetchRepositories(repoUrls, forceRefresh = forceRefresh)
+
+    suspend fun fetchBundleMetadata(
+        repoUrl: String,
+        manifest: ManaExtensionManifest,
+    ): ManaBundleMetadata? = repositoryClient.fetchBundleMetadata(repoUrl, manifest)
+
+    suspend fun fetchBundleMetadata(update: ManaExtensionUpdate): ManaBundleMetadata? =
+        repositoryClient.fetchBundleMetadata(update.repoUrl, update.manifest)
 
     suspend fun checkForUpdates(
         repoUrl: String,
         installed: List<ManaInstalledExtension>,
-    ): List<ManaExtensionUpdate> = repositoryClient.checkForUpdates(repoUrl, installed)
+        forceRefresh: Boolean = false,
+    ): List<ManaExtensionUpdate> =
+        repositoryClient.checkForUpdates(repoUrl, installed, forceRefresh = forceRefresh)
 
     suspend fun checkForUpdates(
         repoUrls: List<String>,
         installed: List<ManaInstalledExtension>,
-    ): List<ManaExtensionUpdate> = repositoryClient.checkForUpdates(repoUrls, installed)
+        forceRefresh: Boolean = false,
+    ): List<ManaExtensionUpdate> =
+        repositoryClient.checkForUpdates(repoUrls, installed, forceRefresh = forceRefresh)
 
     suspend fun checkForUpdates(
         repoUrl: String,
         installedVersions: Map<String, String>,
-    ): List<ManaExtensionUpdate> = repositoryClient.checkForUpdates(repoUrl, installedVersions)
+        forceRefresh: Boolean = false,
+    ): List<ManaExtensionUpdate> =
+        repositoryClient.checkForUpdates(repoUrl, installedVersions, forceRefresh = forceRefresh)
 
     suspend fun checkForUpdates(
         repoUrls: List<String>,
         installedVersions: Map<String, String>,
-    ): List<ManaExtensionUpdate> = repositoryClient.checkForUpdates(repoUrls, installedVersions)
+        forceRefresh: Boolean = false,
+    ): List<ManaExtensionUpdate> =
+        repositoryClient.checkForUpdates(repoUrls, installedVersions, forceRefresh = forceRefresh)
 
     suspend fun downloadUpdate(
         update: ManaExtensionUpdate,
@@ -119,21 +144,37 @@ class ManaKit(
     suspend fun updateExtensions(
         updates: List<ManaExtensionUpdate>,
         verifyHash: Boolean = false,
+        includeBreaking: Boolean = true,
         maxBytes: Long = ManaRepositoryClient.DEFAULT_MAX_BUNDLE_BYTES,
         onProgress: ((update: ManaExtensionUpdate, bytesRead: Long, totalBytes: Long) -> Unit)? = null,
-    ): List<ManaBatchUpdateResult> = updates.map { update ->
-        try {
-            val bundleJs = updateExtension(
-                update = update,
-                verifyHash = verifyHash,
-                maxBytes = maxBytes,
-                onProgress = onProgress?.let { cb -> { read, total -> cb(update, read, total) } },
-            )
-            ManaBatchUpdateResult(update = update, success = true, bundleJs = bundleJs)
-        } catch (t: Throwable) {
-            ManaBatchUpdateResult(update = update, success = false, error = t)
+    ): List<ManaBatchUpdateResult> {
+        val filtered = if (includeBreaking) updates else updates.filterNot { it.isBreakingChange }
+        return filtered.map { update ->
+            try {
+                val bundleJs = updateExtension(
+                    update = update,
+                    verifyHash = verifyHash,
+                    maxBytes = maxBytes,
+                    onProgress = onProgress?.let { cb -> { read, total -> cb(update, read, total) } },
+                )
+                ManaBatchUpdateResult(update = update, success = true, bundleJs = bundleJs)
+            } catch (t: Throwable) {
+                ManaBatchUpdateResult(update = update, success = false, error = t)
+            }
         }
     }
+
+    suspend fun hasPreviousVersion(extensionId: String): Boolean =
+        bundleStore?.hasPreviousVersion(extensionId) ?: false
+
+    suspend fun rollbackExtension(extensionId: String): Boolean =
+        bundleStore?.rollback(extensionId) ?: false
+
+    suspend fun listInstalledBundles(): List<String> =
+        bundleStore?.listBundles() ?: emptyList()
+
+    suspend fun clearBundleCache(): Int =
+        bundleStore?.clearAll() ?: 0
 
     suspend fun loadUpdate(
         update: ManaExtensionUpdate,
