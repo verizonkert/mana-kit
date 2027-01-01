@@ -4,7 +4,8 @@ An Android Kotlin library kit for loading and executing Mana extension repositor
 
 ## Features
 
-- **Repository Reader (`ManaRepositoryClient`)**: Fetches `sources.json`, decodes the 27-bit `ManaIntent` bitmask, resolves asset/bundle URLs, and downloads `.mana` bundles with optional SHA-256 verification.
+- **Repository Reader & Updater (`ManaRepositoryClient`)**: Fetches `sources.json`, decodes the 27-bit `ManaIntent` bitmask, resolves asset/bundle URLs, checks single or multiple repositories for updates (`checkForUpdates`), and streams `.mana` bundle downloads with progress callbacks, size limits (`maxBytes`), and optional SHA-256 verification.
+- **Disk Bundle Cache (`ManaBundleStore` / `FileManaBundleStore`)**: Stores `.mana` files locally with per-extension `Mutex` locking, SHA-256 checks, and atomic `.mana.tmp` → `.mana` replacement; supports `installExtension`, `updateExtension`, `updateExtensions` (batch), and `loadInstalledExtension`.
 - **In-Process QuickJS Runtime (`ManaQuickJsRuntime`)**: Executes `.mana` ES2020 bundles via `quickjs-kt` with full Mana host bridges:
   - `__manaHTTPBridge` backed by `OkHttpClient` (Fetch, Read UTF-8/Base64, Release, Cancel, CreateBody)
   - `ObjectStore` & `SecureStore` (`InMemoryManaStore`, `SharedPreferencesManaStore`, or custom `ManaStoreFactory`)

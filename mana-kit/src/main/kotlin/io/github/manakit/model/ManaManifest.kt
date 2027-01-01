@@ -46,6 +46,33 @@ data class ManaDeveloper(
     val website: String? = null,
 )
 
+@Serializable
+data class ManaInstalledExtension(
+    val id: String,
+    val version: String,
+    val hash: String? = null,
+)
+
+enum class ManaUpdateReason {
+    NEWER_VERSION,
+    HASH_CHANGED,
+}
+
+data class ManaExtensionUpdate(
+    val manifest: ManaExtensionManifest,
+    val repoUrl: String,
+    val installedVersion: String,
+    val installedHash: String? = null,
+    val reason: ManaUpdateReason,
+)
+
+data class ManaBatchUpdateResult(
+    val update: ManaExtensionUpdate,
+    val success: Boolean,
+    val bundleJs: String? = null,
+    val error: Throwable? = null,
+)
+
 object ManaCatalogRating {
     const val SAFE = 0
     const val MIXED = 1

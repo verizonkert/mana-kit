@@ -12,6 +12,9 @@ Implements `__manaHTTPBridge.send(message)` using `OkHttpClient`:
 - `InMemoryManaStore` / `InMemoryManaStoreFactory`: Thread-safe in-memory default.
 - `SharedPreferencesManaStore`: Persists JSON-encoded values in Android `SharedPreferences` (or `EncryptedSharedPreferences` for `SecureStore`).
 
+## `ManaBundleStore` & `FileManaBundleStore`
+- `FileManaBundleStore(directory)`: Stores `<extensionId>.mana` bundles on disk with per-extension `Mutex` locking, SHA-256 verification, and atomic `.mana.tmp` → `.mana` replacement.
+
 ## `ManaWebViewProvider`
 - `create(): ManaWebViewPage` returning a page with `goto(url)`, `evaluateScript(script)`, and `close()`.
 - Default: `HttpFallbackWebViewProvider`.

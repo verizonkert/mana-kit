@@ -15,6 +15,7 @@ gradle :mana-kit:testDebugUnitTest --console=plain
 - `ManaAllExtensionsContractTest` — Runs contract checks across all extensions in `dangobums/mana-extensions`.
 - `ManaBooksRepoTest` — Loads and probes all 17 book/novel extensions in `https://mana-core.github.io/Books`.
 - `ManaKomgaMockTest` — Exercises Komga preferences, chapters, chapter pages, and cover/page image transports against `MockWebServer`.
+- `ManaUpdateCheckerTest` — Verifies semver comparison, multi-repo update checks, `maxBytes` guard, `onProgress` callbacks, batch `updateExtensions`, and `FileManaBundleStore` atomic swaps.
 
 ## Building the Release AAR
 
