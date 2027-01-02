@@ -63,11 +63,11 @@
         {
           "name": "mana-kit-0.4.0.aar",
           "url": "mana-kit-0.4.0.aar",
-          "size": 436220,
-          "sha512": "8e2b3a8142618804ab52d788d8cda0aefd98d97bf09df1b1a23a1da0252057f07b2c44d6125d81cc5804495c7fbaad965f792ed256e96a5a332ddb8e7e46c680",
-          "sha256": "427278afd2df0fa1a6a9bba9d3a9ed96b006b8bcdd8fc8247954af76273f390b",
-          "sha1": "0baf8bb4ed67e05ebf16ae51130de1f27162418e",
-          "md5": "71238c9c7dfd480496f0a79dcede2288"
+          "size": 436217,
+          "sha512": "0d966845be3675aaef41fd2cc9ad8a5a92ba242c8881a398540615982d7b3f71a35ced7271ed0f805d24d6e8018addabd9a4b0357aab4926090446997f71d36e",
+          "sha256": "302df9714e7b4041781403f83c5a9a817ec6692ef2077c9976f88c675ab5f26f",
+          "sha1": "30112cda01feb67a870eedc9659f7f5642e1087e",
+          "md5": "c5b7d24222503e424f75187a1d222cf7"
         }
       ]
     },
@@ -134,11 +134,11 @@
         {
           "name": "mana-kit-0.4.0.aar",
           "url": "mana-kit-0.4.0.aar",
-          "size": 436220,
-          "sha512": "8e2b3a8142618804ab52d788d8cda0aefd98d97bf09df1b1a23a1da0252057f07b2c44d6125d81cc5804495c7fbaad965f792ed256e96a5a332ddb8e7e46c680",
-          "sha256": "427278afd2df0fa1a6a9bba9d3a9ed96b006b8bcdd8fc8247954af76273f390b",
-          "sha1": "0baf8bb4ed67e05ebf16ae51130de1f27162418e",
-          "md5": "71238c9c7dfd480496f0a79dcede2288"
+          "size": 436217,
+          "sha512": "0d966845be3675aaef41fd2cc9ad8a5a92ba242c8881a398540615982d7b3f71a35ced7271ed0f805d24d6e8018addabd9a4b0357aab4926090446997f71d36e",
+          "sha256": "302df9714e7b4041781403f83c5a9a817ec6692ef2077c9976f88c675ab5f26f",
+          "sha1": "30112cda01feb67a870eedc9659f7f5642e1087e",
+          "md5": "c5b7d24222503e424f75187a1d222cf7"
         }
       ]
     },
