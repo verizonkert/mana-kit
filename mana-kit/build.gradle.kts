@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
+    `maven-publish`
 }
 
 android {
@@ -30,6 +31,32 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+publishing {
+    publications {
+        register<MavenPublication>("maven") {
+            groupId = "com.github.verizonkert"
+            artifactId = "mana-kit"
+            version = System.getenv("LIB_VERSION")?.takeIf { it.isNotBlank() } ?: "0.4.0"
+
+            afterEvaluate {
+                from(components["release"])
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = "LocalRepo"
+            url = uri(rootProject.layout.buildDirectory.dir("repo"))
+        }
     }
 }
 
